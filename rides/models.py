@@ -28,12 +28,12 @@ class Cab(models.Model):
 
     timeslot = models.IntegerField(choices=TimeSlot)
     date = models.DateField()
-    seats = models.IntegerField(validators=[MinValueValidator(4), MaxValueValidator(8)])
+    seats = models.IntegerField(validators=[MinValueValidator(4), MaxValueValidator(8)], default=4)
     total_fare = models.PositiveIntegerField()
     class Status(models.IntegerChoices):
         OPEN = 0
         DISPATCHED = 1
-    status = models.IntegerField(choices=Status)
+    status = models.IntegerField(choices=Status, default=0)
 
     def __str__(self):
         return self.vehicle_number
@@ -66,7 +66,7 @@ class RideRequest(models.Model):
         WAITING = 0
         DEPARTED = 1
         CANCELLED = 2
-    status = models.IntegerField(choices=Status)
+    status = models.IntegerField(choices=Status, default= 0)
 
     def __str__(self):
-        return "soon"
+        return self.student.user.name
