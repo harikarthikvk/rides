@@ -1,6 +1,10 @@
 from django.db import models
 from accounts.models import Student
 from django.core.validators import MinValueValidator, MaxValueValidator
+from django.db.models import Q
+from django.utils import timezone
+from django.core.exceptions import ValidationError
+
 
 class TimeSlot(models.IntegerChoices):
         EARLY = 0, "Early (12 AM - 6 AM)"
@@ -38,6 +42,25 @@ class Cab(models.Model):
     def __str__(self):
         return self.vehicle_number
     
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['timeslot', 'date', 'vehicle_number'],
+                name="one_car_per_slot"
+            )
+        ]
+    def clean(self):
+        if timezone.localdate() > self.date:
+            raise ValidationError({"date": "Date before today"})
+    def save(self, *args, **kwargs):
+        self.vehicle_number = self.vehicle_number.replace(" ", "")
+        self.vehicle_number = self.vehicle_number.replace("-", "")
+        self.vehicle_number = self.vehicle_number.upper()
+        
+        super().save(*args, **kwargs)
+
+
+
 class RideRequest(models.Model):
     student = models.ForeignKey(
         Student,
@@ -66,7 +89,20 @@ class RideRequest(models.Model):
         WAITING = 0
         DEPARTED = 1
         CANCELLED = 2
-    status = models.IntegerField(choices=Status, default= 0)
+    status = models.IntegerField(choices=Status, default=Status.WAITING)
 
     def __str__(self):
         return self.student.user.username
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=['timeslot', 'date', 'student'],
+                condition=Q(status__in=[0, 1]),
+                name="one_active_req_per_slot"
+            )
+        ]
+    def clean(self):
+        if self.status == 0:
+            if timezone.localdate() > self.date:
+                raise ValidationError({"date": "Date before today"})
