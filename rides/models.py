@@ -20,7 +20,7 @@ class Destination(models.Model):
         return self.name
 
 class Cab(models.Model):
-    vehicle_number = models.CharField(max_length=10)
+    vehicle_number = models.CharField(max_length=15)
     driver_name = models.CharField(max_length=100)
     driver_phone = models.CharField(max_length=10)
     destination = models.ForeignKey(

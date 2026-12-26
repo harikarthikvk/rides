@@ -27,7 +27,7 @@ class Command(BaseCommand):
                 for i, r in enumerate(reader, start=2):
                     try:
                         destination = Destination.objects.get(
-                            name=r["destination"]
+                            name__iexact=r["destination"]
                         )
                         vehicle_number = r["vehicle_number"]
                         driver_name = r["driver_name"]
@@ -36,7 +36,6 @@ class Command(BaseCommand):
                         cab_date = date.fromisoformat(r["date"])
                         seats = int(r["seats"])
                         total_fare = int(r["total_fare"])
-                        status = int(r["status"])
 
                         if Cab.objects.filter(
                             vehicle_number=vehicle_number,
@@ -44,7 +43,7 @@ class Command(BaseCommand):
                             timeslot=timeslot
                         ).exists():
                             self.stdout.write(
-                                f"r {i}: already loaded"
+                                f"row {i}: already loaded"
                             )
                             existed += 1
                             continue
@@ -58,7 +57,6 @@ class Command(BaseCommand):
                             date=cab_date,
                             seats=seats,
                             total_fare=total_fare,
-                            status=status,
                         )
                         cab.full_clean()
                         cab.save()
@@ -66,12 +64,12 @@ class Command(BaseCommand):
 
                     except Destination.DoesNotExist:
                         self.stdout.write(
-                            f"r {i} skipped: destination not found"
+                            f"row {i} skipped: destination not found"
                         )
                         skipped += 1
                     except (ValidationError, ValueError, KeyError) as e:
                         self.stdout.write(
-                            f"r {i} skipped: {e}"
+                            f"row {i} skipped: {e}"
                         )
                         skipped += 1
 
