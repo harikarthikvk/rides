@@ -69,4 +69,4 @@ class RideRequest(models.Model):
     status = models.IntegerField(choices=Status, default= 0)
 
     def __str__(self):
-        return self.student.user.name
+        return self.student.user.username

@@ -1,5 +1,6 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+from django.utils import timezone
 
 class HostelChoices(models.TextChoices):
         KR = "KR", "Krishna Bhawan"
@@ -34,5 +35,12 @@ class Student(models.Model):
     )    
     admission_year = models.PositiveIntegerField()
     def save(self, *args, **kwargs):
-        self.current_year = 2026 - self.admission_year + 1
+        self.admission_year = int(self.user.email[1:5])
+        
         super().save(*args, **kwargs)
+
+    @property
+    def current_year(self):
+        today = timezone.localdate()
+        academic_year = today.year if today.month >= 8 else today.year - 1
+        return academic_year - self.admission_year + 1
