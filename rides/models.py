@@ -49,9 +49,11 @@ class Cab(models.Model):
                 name="one_car_per_slot"
             )
         ]
+
     def clean(self):
-        if timezone.localdate() > self.date:
+        if self.date and timezone.localdate() > self.date:
             raise ValidationError({"date": "Date before today"})
+        
     def save(self, *args, **kwargs):
         self.vehicle_number = self.vehicle_number.replace(" ", "")
         self.vehicle_number = self.vehicle_number.replace("-", "")
@@ -103,6 +105,5 @@ class RideRequest(models.Model):
             )
         ]
     def clean(self):
-        if self.status == 0:
-            if timezone.localdate() > self.date:
-                raise ValidationError({"date": "Date before today"})
+        if self.status == 0 and self.date and timezone.localdate() > self.date:
+            raise ValidationError({"date": "Date before today"})

@@ -68,5 +68,12 @@ class RideRequestAdmin(admin.ModelAdmin):
     ]
 
     ordering = ['-created']
-
     readonly_fields = ['created']
+    actions = ["cancel_waiting"]
+
+    @admin.action(description="Cancel selected Waiting Requests")
+    def cancel_waiting(self, request, queryset):
+        count = queryset.filter(status=RideRequest.Status.WAITING).update(
+            status=RideRequest.Status.CANCELLED
+        )
+        self.message_user(request, f"Cancelled {count} requests.")

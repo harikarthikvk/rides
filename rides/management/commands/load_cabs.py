@@ -5,7 +5,7 @@ from datetime import date
 from rides.models import Cab, Destination
 from django.core.management.base import BaseCommand, CommandError
 from django.core.exceptions import ValidationError
-
+from django.db import IntegrityError
 
 class Command(BaseCommand):
     help = "Load cabs from a CSV file"
@@ -16,9 +16,9 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         path = options["path"]
 
-        added = 0
-        existed = 0
-        skipped = 0
+        a = 0
+        e = 0
+        s = 0
 
         try:
             with open(path, mode="r", encoding="utf-8", newline="") as file:
@@ -45,7 +45,7 @@ class Command(BaseCommand):
                             self.stdout.write(
                                 f"row {i}: already loaded"
                             )
-                            existed += 1
+                            e += 1
                             continue
 
                         cab = Cab(
@@ -60,23 +60,28 @@ class Command(BaseCommand):
                         )
                         cab.full_clean()
                         cab.save()
-                        added += 1
+                        a += 1
 
                     except Destination.DoesNotExist:
                         self.stdout.write(
                             f"row {i} skipped: destination not found"
                         )
-                        skipped += 1
+                        s += 1
                     except (ValidationError, ValueError, KeyError) as e:
                         self.stdout.write(
                             f"row {i} skipped: {e}"
                         )
-                        skipped += 1
+                        s += 1
+                    except IntegrityError as e:
+                        self.stdout.write(
+                            f"row {i} skipped: database constraint violation - {e}"
+                            )
+                        s += 1
 
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"Import complete: {added} added, "
-                    f"{existed} already existed, {skipped} skipped."
+                    f"Import complete: {a} added, "
+                    f"{e} already existed, {s} skipped."
                 )
             )
 
