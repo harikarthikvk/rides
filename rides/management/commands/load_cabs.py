@@ -16,8 +16,8 @@ class Command(BaseCommand):
     def handle(self, *args, **options):
         path = options["path"]
 
-        a = 0
-        e = 0
+        added = 0
+        existed = 0
         s = 0
 
         try:
@@ -45,7 +45,7 @@ class Command(BaseCommand):
                             self.stdout.write(
                                 f"row {i}: already loaded"
                             )
-                            e += 1
+                            existed += 1
                             continue
 
                         cab = Cab(
@@ -60,7 +60,7 @@ class Command(BaseCommand):
                         )
                         cab.full_clean()
                         cab.save()
-                        a += 1
+                        added += 1
 
                     except Destination.DoesNotExist:
                         self.stdout.write(
@@ -80,8 +80,8 @@ class Command(BaseCommand):
 
             self.stdout.write(
                 self.style.SUCCESS(
-                    f"Import complete: {a} added, "
-                    f"{e} already existed, {s} skipped."
+                    f"Import complete: {added} added, "
+                    f"{existed} already existed, {s} skipped."
                 )
             )
 

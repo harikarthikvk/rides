@@ -49,6 +49,7 @@ class Cab(models.Model):
                 name="one_car_per_slot"
             )
         ]
+        permissions = [("coordinate", "Can use the coordinator panel")]
 
     def clean(self):
         if self.date and timezone.localdate() > self.date:

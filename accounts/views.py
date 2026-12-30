@@ -15,7 +15,13 @@ def complete_profile(request):
                 student = form.save(commit=False)
                 student.user = request.user
                 student.save()
-                redirect("home")
+                return redirect("home")
     else:
         form = StudentProfileForm()
     return render(request, "accounts/profile.html", {"form": form})
+
+@login_required
+def home(request):
+    if not hasattr(request.user, "student"):
+        return redirect("complete_profile")
+    return render(request, "accounts/home.html")

@@ -44,3 +44,6 @@ class Student(models.Model):
         today = timezone.localdate()
         academic_year = today.year if today.month >= 8 else today.year - 1
         return academic_year - self.admission_year + 1
+
+    def __str__(self):
+        return self.user.email
