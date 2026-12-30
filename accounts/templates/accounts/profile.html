@@ -1,0 +1,7 @@
+<h1>Your details</h1>
+<p>Your cabmates will see these once you share a cab.</p>
+<form method="post">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button type="submit">Save</button>
+</form>

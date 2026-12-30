@@ -5,9 +5,7 @@ from django.shortcuts import redirect
 
 class BitsAdapter(DefaultSocialAccountAdapter):
     def pre_social_login(self, request, sociallogin):
-        email = sociallogin.user.email
-        if email:
-            email = email.lower()
-            if not email.endswith("@pilani.bits-pilani.ac.in"):
-                messages.error(request, "Only offical pilani emails are allowed.")
-                raise ImmediateHttpResponse(redirect("account_login"))
+        email = (sociallogin.user.email or "").lower()
+        if not email.endswith("@pilani.bits-pilani.ac.in"):
+            messages.error(request, "Only offical pilani emails are allowed.")
+            raise ImmediateHttpResponse(redirect("account_login"))
