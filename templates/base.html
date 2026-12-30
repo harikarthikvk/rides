@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}CabPool{% endblock %}</title>
+</head>
+<body>
+  {% if user.is_authenticated %}
+  <nav>
+    <a href="{% url 'home' %}">Home</a>
+    <form method="post" action="{% url 'account_logout' %}" style="display:inline">
+      {% csrf_token %}<button type="submit">Sign out</button>
+    </form>
+  </nav>
+  {% endif %}
+
+  {% if messages %}
+    <ul>{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  {% block content %}{% endblock %}
+</body>
+</html>
