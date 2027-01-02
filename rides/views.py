@@ -1,8 +1,10 @@
-from django.shortcuts import render,redirect
+from django.shortcuts import render,redirect,get_object_or_404
 from .forms import NewRideRequestForm
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_POST
 from django.db import IntegrityError
 from .models import RideRequest,Destination
+from django.contrib import messages
 
 @login_required
 def newrequest(request):
@@ -15,7 +17,7 @@ def newrequest(request):
                 ride = form.save(commit=False)
                 ride.student = request.user.student
                 ride.save()
-                return redirect("myrequest")
+                return redirect("myrequests")
             except IntegrityError as e:
                 form.add_error("timeslot", "You already have a request for this slot.")
 
@@ -50,3 +52,17 @@ def myrequests(request):
                     break
     
     return render(request, "rides/myrequest.html", {"rides": rides})
+
+@login_required
+@require_POST
+def cancelrequest(request, pk):
+    if not hasattr(request.user, "student"):
+        return redirect("complete_profile")
+    ride = get_object_or_404(RideRequest, pk=pk, student=request.user.student)
+    if ride.status == RideRequest.Status.WAITING:
+        ride.status = RideRequest.Status.CANCELLED
+        ride.save()
+        messages.success(request, "Request cancelled successfully.")
+    else:
+        messages.error(request, "Request is not waiting.")
+    return redirect("myrequests")
