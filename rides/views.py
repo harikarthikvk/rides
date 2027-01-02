@@ -12,12 +12,11 @@ def newrequest(request):
         if form.is_valid():
             try:
                 ride = form.save(commit=False)
-                ride.student = request.user
+                ride.student = request.user.student
                 ride.save()
                 return redirect("home")
             except IntegrityError as e:
                 form.add_error("timeslot", "You already have a request for this slot.")
-                form.add_error("date", "You already have a request for this date.")
 
     else:
         form = NewRideRequestForm()

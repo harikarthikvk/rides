@@ -1,5 +1,5 @@
+{% extends "base.html" %}
+{% block content %}
 <h1>Hi {{ user.first_name }}!</h1>
 <p>Year {{ user.student.current_year }} · {{ user.student.get_hostel_display }}</p>
-<form method="post" action="{% url 'account_logout' %}">
-  {% csrf_token %}<button type="submit">Sign out</button>
-</form>
+{% endblock %}
