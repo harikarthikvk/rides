@@ -9,10 +9,13 @@
     {% if ride.position %} · You are {{ ride.position }} of {{ ride.total }}{% endif %}
   </div>
     {% if ride.status == 0 %}
+    <form method="post" action="{% url 'editrequest' ride.pk %}" style="display:inline">
+        {% csrf_token %}<button type="submit">Edit</button>
+    </form>
     <form method="post" action="{% url 'cancelrequest' ride.pk %}" style="display:inline">
         {% csrf_token %}<button type="submit">Cancel</button>
     </form>
-  
+  {% endif %}
 {% empty %}
   <p>No requests yet.</p>
 {% endfor %}
