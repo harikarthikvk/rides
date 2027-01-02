@@ -68,22 +68,23 @@ def cancelrequest(request, pk):
     return redirect("myrequests")
 
 @login_required
-@require_POST
 def editrequest(request, pk):
     if not hasattr(request.user, "student"):
         return redirect("complete_profile")
     ride = get_object_or_404(RideRequest, pk=pk, student=request.user.student)
     if ride.status == RideRequest.Status.WAITING:
-        form = NewRideRequestForm(request.POST, instance=ride)
-        if form.is_valid():
-            try:
-                ride = form.save(commit=False)
-                ride.student = request.user.student
-                ride.save()
-                return redirect("myrequests")
-            except IntegrityError as e:
-                form.add_error("timeslot", "You already have a request for this slot.")
-        messages.success(request, "Request cancelled successfully.")
+        if request.method == "POST":
+                form = NewRideRequestForm(request.POST, instance=ride)
+                if form.is_valid():
+                    try:
+                        form.save()
+                        messages.success(request, "Request updated.")
+                        return redirect("myrequests")
+                    except IntegrityError:
+                        form.add_error("timeslot", "You already have a request for this slot.")
+        else:
+            form = NewRideRequestForm(instance=ride)
+        return render(request, "rides/ridereq.html", {"form": form})
     else:
         messages.error(request, "Request is not waiting.")
     return redirect("myrequests")
