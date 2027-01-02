@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>My requests</h1>
+<a href="{% url 'ridereq' %}">New request</a>
+{% for ride in rides %}
+  <div>
+    <strong>{{ ride.destination }}</strong> · {{ ride.date }} · {{ ride.get_timeslot_display }}
+    · {{ ride.get_status_display }}
+    {% if ride.position %} · You are {{ ride.position }} of {{ ride.total }}{% endif %}
+  </div>
+{% empty %}
+  <p>No requests yet.</p>
+{% endfor %}
+{% endblock %}
