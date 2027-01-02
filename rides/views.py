@@ -15,7 +15,7 @@ def newrequest(request):
                 ride = form.save(commit=False)
                 ride.student = request.user.student
                 ride.save()
-                return redirect("home")
+                return redirect("myrequest")
             except IntegrityError as e:
                 form.add_error("timeslot", "You already have a request for this slot.")
 
@@ -24,12 +24,12 @@ def newrequest(request):
     return render(request, "rides/ridereq.html", {"form": form})
 
 @login_required
-def my_requests(request):
+def myrequests(request):
     if not hasattr(request.user, "student"):
         return redirect("complete_profile")
-    rides = RideRequest.objects.filter(student=request.user.student) \
+    rides = list(RideRequest.objects.filter(student=request.user.student) \
         .select_related("destination", "assigned_cab") \
-        .order_by("-date")
+        .order_by("-date"))
 
     for ride in rides:
         if ride.status == RideRequest.Status.WAITING:
